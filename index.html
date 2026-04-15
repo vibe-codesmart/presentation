@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code - Примеры, заметки, преимущества и ограничения</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/black.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/monokai.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #6C63FF;
+  --accent2: #FF6B6B;
+  --accent3: #4ECDC4;
+  --accent4: #FFE66D;
+  --bg-dark: #0b0b1e;
+  --text-light: #e0e0f0;
+  --text-muted: #7a7a9a;
+}
+
+/* ---- AI background pattern ---- */
+.reveal .slide-background-content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(108,99,255,0.06) 0%, transparent 50%),
+    radial-gradient(circle at 85% 80%, rgba(78,205,196,0.05) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(255,107,107,0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.reveal .slide-background {
+  background-color: var(--bg-dark) !important;
+}
+
+/* floating doodle background */
+.bg-neural {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.bg-neural svg { width: 100%; height: 100%; opacity: 1; }
+
+/* ---- base typography ---- */
+.reveal {
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  color: var(--text-light);
+}
+
+.reveal .slides { text-align: left; }
+
+.reveal .slides section {
+  padding: 30px 60px;
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+.reveal h1 { font-size: 2em; line-height: 1.2; }
+.reveal h2 { font-size: 1.35em; color: var(--accent); margin-bottom: 0.5em; }
+.reveal h3 { font-size: 0.9em; color: var(--accent3); margin-bottom: 0.3em; }
+
+.reveal p { font-size: 0.85em; line-height: 1.6; }
+
+.reveal ul, .reveal ol {
+  margin-left: 0.4em;
+  font-size: 0.82em;
+  line-height: 1.65;
+}
+
+.reveal li { margin-bottom: 0.15em; }
+
+.reveal code {
+  background: rgba(108,99,255,0.15);
+  color: var(--accent3);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 0.88em;
+}
+
+.reveal pre { margin: 10px 0; }
+
+.reveal pre code {
+  background: rgba(0,0,0,0.5);
+  padding: 14px 18px;
+  border-radius: 6px;
+  font-size: 0.92em;
+  line-height: 1.5;
+  border-left: 3px solid var(--accent);
+  max-height: 400px;
+}
+
+.reveal strong { color: #fff; font-weight: 600; }
+
+.slide-number { font-family: 'Inter', sans-serif !important; font-size: 12px !important; }
+
+/* ---- slide header with icon ---- */
+.slide-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.slide-header .icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.slide-header .icon svg { width: 100%; height: 100%; }
+.slide-header h2 { margin: 0; }
+
+/* ---- cards ---- */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(108,99,255,0.12);
+}
+
+.card .card-icon {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 6px;
+  opacity: 0.7;
+}
+
+.card h3 { margin-top: 0; font-size: 0.82em; margin-bottom: 6px; }
+.card p, .card ul { font-size: 0.72em; color: var(--text-muted); margin: 0; line-height: 1.55; }
+.card ul { padding-left: 1em; }
+.card pre { margin: 6px 0 0 0; }
+.card pre code { font-size: 0.82em; padding: 10px 14px; }
+
+/* ---- badges ---- */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.6em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.badge-purple { background: rgba(108,99,255,0.25); color: var(--accent); }
+.badge-green { background: rgba(78,205,196,0.25); color: var(--accent3); }
+.badge-red { background: rgba(255,107,107,0.25); color: var(--accent2); }
+.badge-yellow { background: rgba(255,230,109,0.25); color: var(--accent4); }
+
+/* ---- tables ---- */
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 0.7em;
+  margin-top: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.comparison-table th {
+  background: rgba(108,99,255,0.08);
+  padding: 16px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: #a9a3ff;
+  font-size: 0.95em;
+}
+
+.comparison-table td {
+  padding: 20px 14px;
+  border-bottom: 1px dotted rgba(255,255,255,0.15);
+  color: var(--text-muted);
+}
+
+.comparison-table tr:last-child td { border-bottom: none; }
+.comparison-table tbody tr { background: rgba(255,255,255,0.015); transition: background 0.2s; }
+.comparison-table tbody tr:hover { background: rgba(108,99,255,0.06); }
+
+/* ---- flow diagram ---- */
+.flow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.flow-box {
+  background: rgba(108,99,255,0.12);
+  border: 1px solid rgba(108,99,255,0.25);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.72em;
+  font-weight: 600;
+  text-align: center;
+  min-width: 80px;
+}
+
+.flow-box.green { background: rgba(78,205,196,0.12); border-color: rgba(78,205,196,0.25); color: var(--accent3); }
+.flow-box.red { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.25); color: var(--accent2); }
+.flow-box.yellow { background: rgba(255,230,109,0.12); border-color: rgba(255,230,109,0.25); color: var(--accent4); }
+
+.flow-arrow { font-size: 1em; color: var(--text-muted); }
+
+/* ---- hierarchy ---- */
+.hierarchy { font-size: 0.78em; line-height: 1.8; margin: 10px 0; }
+
+.hierarchy .level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0 5px calc(var(--indent, 0) * 28px);
+}
+
+.hierarchy .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.hierarchy .line {
+  border-left: 2px solid rgba(108,99,255,0.2);
+  height: 14px;
+  margin-left: calc(var(--indent, 0) * 28px + 3px);
+}
+
+/* ---- metrics ---- */
+.metric { text-align: center; padding: 10px; }
+
+.metric .number {
+  font-size: 1.8em;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.metric .label { font-size: 0.65em; color: var(--text-muted); margin-top: 2px; }
+
+/* ---- step list ---- */
+.step-list { counter-reset: step; list-style: none; padding: 0; }
+
+.step-list li {
+  counter-increment: step;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.76em;
+}
+
+.step-list li::before {
+  content: counter(step);
+  background: var(--accent);
+  color: #fff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.75em;
+  flex-shrink: 0;
+}
+
+/* ---- tags ---- */
+.tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 0.7em;
+  font-weight: 600;
+}
+
+.tag-block { background: rgba(255,107,107,0.2); color: var(--accent2); }
+.tag-warn { background: rgba(255,230,109,0.2); color: var(--accent4); }
+
+/* ---- title slide ---- */
+.title-slide h1 {
+  font-size: 2.8em;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.15em;
+}
+
+.title-slide .subtitle {
+  font-size: 1em;
+  color: var(--text-muted);
+  font-weight: 300;
+}
+
+/* ---- glow line separator ---- */
+.glow-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent3), transparent);
+  border: none;
+  margin: 16px 0;
+  opacity: 0.4;
+}
+
+/* ---- note block ---- */
+.note {
+  font-size: 0.72em;
+  color: var(--text-muted);
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+  margin-top: 12px;
+}
+
+.note.green { border-left-color: var(--accent3); }
+</style>
+</head>
+<body>
+
+<!-- Cute tech doodle background -->
+<div class="bg-neural">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <radialGradient id="glow1"><stop offset="0%" stop-color="#6C63FF" stop-opacity="0.15"/><stop offset="100%" stop-color="#6C63FF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow2"><stop offset="0%" stop-color="#4ECDC4" stop-opacity="0.12"/><stop offset="100%" stop-color="#4ECDC4" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- soft glows -->
+  <circle cx="250" cy="200" r="120" fill="url(#glow1)"><animate attributeName="r" values="120;150;120" dur="10s" repeatCount="indefinite"/></circle>
+  <circle cx="1650" cy="800" r="100" fill="url(#glow2)"><animate attributeName="r" values="100;130;100" dur="12s" repeatCount="indefinite"/></circle>
+
+  <!-- doodle: terminal prompt (top-left) -->
+  <g transform="translate(60,40) scale(2.2)" stroke="#6C63FF" stroke-width="1" opacity="0.22">
+    <rect x="0" y="0" width="36" height="26" rx="3"/>
+    <polyline points="5,9 10,13 5,17"/>
+    <line x1="13" y1="17" x2="22" y2="17"/>
+  </g>
+
+  <!-- doodle: gear (top-right) -->
+  <g transform="translate(1810,80) scale(2)" stroke="#4ECDC4" stroke-width="1" opacity="0.2">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12,2 v3 M12,21 v3 M2,12 h3 M21,12 h3 M5.6,5.6 l2,2 M16.4,16.4 l2,2 M5.6,18.4 l2,-2 M16.4,7.6 l2,-2"/>
+  </g>
+
+  <!-- doodle: chat bubble (right) -->
+  <g transform="translate(1740,480) scale(2)" stroke="#FF6B6B" stroke-width="1" opacity="0.18">
+    <path d="M0,0 h28 a4,4 0 0 1 4,4 v14 a4,4 0 0 1-4,4 h-18 l-6,6 v-6 h-4 a4,4 0 0 1-4,-4 v-14 a4,4 0 0 1 4,-4z"/>
+    <line x1="7" y1="8" x2="25" y2="8"/>
+    <line x1="7" y1="14" x2="19" y2="14"/>
+  </g>
+
+  <!-- doodle: database (bottom-left) -->
+  <g transform="translate(100,880) scale(2)" stroke="#FFE66D" stroke-width="1" opacity="0.2">
+    <ellipse cx="14" cy="5" rx="14" ry="5"/>
+    <path d="M0,5 v16 c0,2.8 6.3,5 14,5 s14,-2.2 14,-5 v-16"/>
+    <path d="M0,13 c0,2.8 6.3,5 14,5 s14,-2.2 14,-5"/>
+  </g>
+
+  <!-- doodle: search magnifier (bottom-right) -->
+  <g transform="translate(1820,870) scale(2.2)" stroke="#6C63FF" stroke-width="1" opacity="0.2">
+    <circle cx="11" cy="11" r="8"/>
+    <line x1="17" y1="17" x2="23" y2="23"/>
+  </g>
+
+  <!-- doodle: robot face (top-center) -->
+  <g transform="translate(880,20) scale(1.8)" stroke="#4ECDC4" stroke-width="1" opacity="0.15">
+    <rect x="4" y="10" width="24" height="18" rx="3"/>
+    <circle cx="16" cy="5" r="3"/>
+    <line x1="16" y1="8" x2="16" y2="10"/>
+    <circle cx="11" cy="19" r="2"/>
+    <circle cx="21" cy="19" r="2"/>
+    <line x1="12" y1="24" x2="20" y2="24"/>
+  </g>
+
+  <!-- doodle: cloud (bottom) -->
+  <g transform="translate(350,930) scale(2)" stroke="#6C63FF" stroke-width="0.9" opacity="0.15">
+    <path d="M8,24 h20 a6,6 0 0 0 0,-12 h-1 a8,8 0 0 0-15,-3 a6,6 0 0 0-10,9 h0 a5,5 0 0 0 6,6z"/>
+  </g>
+
+  <!-- doodle: code brackets (top-right area) -->
+  <g transform="translate(1560,30) scale(2)" stroke="#FF6B6B" stroke-width="1" opacity="0.18">
+    <polyline points="8,2 2,14 8,26"/>
+    <polyline points="20,2 26,14 20,26"/>
+  </g>
+
+  <!-- doodle: lock/security (left) -->
+  <g transform="translate(40,460) scale(2)" stroke="#FFE66D" stroke-width="0.9" opacity="0.16">
+    <rect x="3" y="12" width="18" height="12" rx="2"/>
+    <path d="M7,12 v-4 a5,5 0 0 1 10,0 v4"/>
+    <circle cx="12" cy="18" r="1.5"/>
+  </g>
+
+  <!-- doodle: lightning bolt (bottom-right) -->
+  <g transform="translate(1420,920) scale(2)" stroke="#4ECDC4" stroke-width="0.9" opacity="0.16">
+    <polyline points="10,2 4,14 12,14 8,26 20,10 12,10 16,2"/>
+  </g>
+
+  <!-- doodle: file/document (top) -->
+  <g transform="translate(440,30) scale(1.8)" stroke="#FFE66D" stroke-width="0.9" opacity="0.15">
+    <path d="M4,2 h12 l6,6 v18 a2,2 0 0 1-2,2 h-16 a2,2 0 0 1-2,-2 v-22 a2,2 0 0 1 2,-2z"/>
+    <polyline points="16,2 16,8 22,8"/>
+    <line x1="7" y1="14" x2="17" y2="14"/>
+    <line x1="7" y1="19" x2="15" y2="19"/>
+  </g>
+
+  <!-- doodle: kubernetes wheel (bottom) -->
+  <g transform="translate(1060,930) scale(2)" stroke="#6C63FF" stroke-width="0.9" opacity="0.15">
+    <circle cx="14" cy="14" r="12"/>
+    <circle cx="14" cy="14" r="4"/>
+    <line x1="14" y1="2" x2="14" y2="10"/>
+    <line x1="14" y1="18" x2="14" y2="26"/>
+    <line x1="3.6" y1="8" x2="10.4" y2="12"/>
+    <line x1="17.6" y1="16" x2="24.4" y2="20"/>
+    <line x1="3.6" y1="20" x2="10.4" y2="16"/>
+    <line x1="17.6" y1="12" x2="24.4" y2="8"/>
+  </g>
+
+  <!-- doodle: rabbit/MQ (right) -->
+  <g transform="translate(1840,340) scale(2.2)" stroke="#FF6B6B" stroke-width="0.9" opacity="0.14">
+    <ellipse cx="12" cy="18" rx="8" ry="6"/>
+    <path d="M8,12 c-2,-10 -1,-12 2,-8"/>
+    <path d="M16,12 c2,-10 1,-12 -2,-8"/>
+    <circle cx="10" cy="17" r="1"/>
+    <circle cx="14" cy="17" r="1"/>
+  </g>
+
+  <!-- doodle: star/sparkle (left) -->
+  <g transform="translate(30,730) scale(2)" stroke="#4ECDC4" stroke-width="0.8" opacity="0.14">
+    <path d="M10,0 L12,7 L19,7 L13,12 L15,19 L10,14 L5,19 L7,12 L1,7 L8,7z"/>
+  </g>
+
+  <!-- doodle: wifi/signal (bottom) -->
+  <g transform="translate(680,950) scale(2)" stroke="#FFE66D" stroke-width="0.9" opacity="0.14">
+    <path d="M2,8 a14,10 0 0 1 20,0" fill="none"/>
+    <path d="M5,12 a10,7 0 0 1 14,0" fill="none"/>
+    <path d="M8,16 a6,4 0 0 1 8,0" fill="none"/>
+    <circle cx="12" cy="20" r="1.5"/>
+  </g>
+
+  <!-- doodle: git branch (top) -->
+  <g transform="translate(1260,20) scale(1.8)" stroke="#6C63FF" stroke-width="0.9" opacity="0.15">
+    <circle cx="6" cy="6" r="3"/>
+    <circle cx="18" cy="6" r="3"/>
+    <circle cx="6" cy="22" r="3"/>
+    <line x1="6" y1="9" x2="6" y2="19"/>
+    <path d="M18,9 c0,8 -12,5 -12,10"/>
+  </g>
+
+  <!-- doodle: brain (left-center) -->
+  <g transform="translate(20,250) scale(1.8)" stroke="#6C63FF" stroke-width="0.8" opacity="0.13">
+    <path d="M12,4 c-4,0 -7,3 -7,7 c0,2 1,3 1,5 c0,2 2,4 6,4 s6,-2 6,-4 c0,-2 1,-3 1,-5 c0,-4 -3,-7 -7,-7z"/>
+    <path d="M9,10 c2,3 5,3 7,0" fill="none"/>
+    <line x1="12" y1="4" x2="12" y2="20"/>
+  </g>
+
+  <!-- doodle: pipeline arrows (right-center) -->
+  <g transform="translate(1800,650) scale(1.8)" stroke="#4ECDC4" stroke-width="0.8" opacity="0.13">
+    <line x1="0" y1="8" x2="20" y2="8"/>
+    <polyline points="15,3 20,8 15,13"/>
+    <line x1="0" y1="20" x2="20" y2="20"/>
+    <polyline points="15,15 20,20 15,25"/>
+  </g>
+</svg>
+</div>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ==================== TITLE ==================== -->
+<section data-transition="zoom">
+  <div class="title-slide" style="text-align:center;">
+    <div style="margin-bottom: 24px;">
+      <!-- AI brain icon -->
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;">
+        <circle cx="40" cy="40" r="38" stroke="url(#titleGrad)" stroke-width="1.5" fill="rgba(108,99,255,0.05)"/>
+        <defs><linearGradient id="titleGrad" x1="0" y1="0" x2="80" y2="80"><stop stop-color="#6C63FF"/><stop offset="1" stop-color="#4ECDC4"/></linearGradient></defs>
+        <circle cx="40" cy="28" r="3" fill="#6C63FF"/>
+        <circle cx="28" cy="40" r="3" fill="#4ECDC4"/>
+        <circle cx="52" cy="40" r="3" fill="#4ECDC4"/>
+        <circle cx="34" cy="52" r="3" fill="#FF6B6B"/>
+        <circle cx="46" cy="52" r="3" fill="#FFE66D"/>
+        <line x1="40" y1="28" x2="28" y2="40" stroke="#6C63FF" stroke-width="1" opacity="0.5"/>
+        <line x1="40" y1="28" x2="52" y2="40" stroke="#6C63FF" stroke-width="1" opacity="0.5"/>
+        <line x1="28" y1="40" x2="34" y2="52" stroke="#4ECDC4" stroke-width="1" opacity="0.5"/>
+        <line x1="52" y1="40" x2="46" y2="52" stroke="#4ECDC4" stroke-width="1" opacity="0.5"/>
+        <line x1="28" y1="40" x2="52" y2="40" stroke="#4ECDC4" stroke-width="0.8" opacity="0.3"/>
+        <line x1="34" y1="52" x2="46" y2="52" stroke="#FF6B6B" stroke-width="0.8" opacity="0.3"/>
+      </svg>
+    </div>
+    <h1>Claude Code</h1>
+    <p class="subtitle">Примеры, заметки, преимущества и ограничения</p>
+    <div style="margin-top: 24px; display: flex; justify-content: center; gap: 10px;">
+      <span class="badge badge-purple">CLI</span>
+      <span class="badge badge-green">MCP</span>
+      <span class="badge badge-yellow">Agents</span>
+      <span class="badge badge-red">Skills</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 1: Infrastructure ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(108,99,255,0.15);">
+      <!-- terminal icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><polyline points="6,9 10,12 6,15"/><line x1="13" y1="15" x2="18" y2="15"/></svg>
+    </div>
+    <h2>Взаимодействие с инфраструктурой</h2>
+  </div>
+
+  <div class="card-grid">
+    <div class="card fragment" data-fragment-index="1">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="20" height="18" rx="2"/><polyline points="6,9 10,12 6,15"/><line x1="13" y1="15" x2="18" y2="15"/></svg>
+      </div>
+      <h3><span class="badge badge-purple">Bash Tool</span> Прямой доступ к терминалу</h3>
+      <ul>
+        <li><code>kubectl</code> - pods, logs, exec, secrets</li>
+        <li><code>curl</code> - API тесты, OAuth, проверки</li>
+        <li><code>gh</code> - PR, задачи, проверки, релизы</li>
+        <li><code>psql</code> / <code>mysql</code> - запросы к БД</li>
+        <li><code>docker</code> - контейнеры, exec, logs</li>
+      </ul>
+    </div>
+    <div class="card fragment" data-fragment-index="2">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/></svg>
+      </div>
+      <h3><span class="badge badge-green">MCP</span> Только где нет CLI</h3>
+      <ul>
+        <li><strong>Jira MCP</strong> - тикеты, комментарии, вложения</li>
+        <li><strong>Confluence MCP</strong> - страницы, HTML-формат</li>
+        <li>Структурированные ответы + JMESPath</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="fragment" data-fragment-index="3" style="margin-top: 14px;">
+    <h3>Composability - преимущество CLI</h3>
+    <pre><code class="language-bash">kubectl logs deployment/search-service | grep ERROR | tail -20</code></pre>
+    <p class="note">Стандартный Unix pipeline. Не нужен отдельный MCP-сервер.</p>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 1b: Why only 2 MCP ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(78,205,196,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    </div>
+    <h2>Почему только 2 MCP?</h2>
+  </div>
+
+  <div class="card-grid">
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3>Меньше точек отказа</h3>
+      <p>Каждый MCP - процесс, который может упасть или потерять авторизацию. CLI не хранит состояние.</p>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+      </div>
+      <h3>CLI покрывает 95% задач</h3>
+      <p>kubectl, gh, curl, psql - полноценные клиенты с авторизацией, пагинацией, фильтрацией.</p>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      </div>
+      <h3>MCP добавляет latency</h3>
+      <p>Каждый вызов - JSON-RPC roundtrip. <code>kubectl get pods</code> через Bash быстрее.</p>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+      <h3>Отладка проще</h3>
+      <p>Bash-команды видны в plain text, легко скопировать и запустить вручную.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 2: .md hierarchy ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(255,230,109,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    <h2>Иерархия .md-файлов</h2>
+  </div>
+  <p style="font-size: 0.75em; color: var(--text-muted); margin: 0 0 8px 0;">"Память" проекта - каждый уровень дополняет предыдущий</p>
+
+  <div class="hierarchy">
+    <div class="level fragment" style="--indent: 0">
+      <div class="dot" style="background: var(--accent4);"></div>
+      <span><code>~/.claude/CLAUDE.md</code> - <strong>Общие правила и ограничения</strong></span>
+    </div>
+    <div class="line" style="--indent: 0"></div>
+    <div class="level fragment" style="--indent: 0">
+      <div class="dot" style="background: #fff;"></div>
+      <span><code>~/.claude/memory/</code> - <strong>Memory</strong> - накопленный контекст между сессиями</span>
+    </div>
+    <div class="line" style="--indent: 0"></div>
+    <div class="level fragment" style="--indent: 0">
+      <div class="dot" style="background: var(--accent3);"></div>
+      <span><code>~/.claude/plans/</code> - <strong>Планы</strong> - стратегия реализации задач</span>
+    </div>
+    <div class="line" style="--indent: 0"></div>
+    <div class="level fragment" style="--indent: 1">
+      <div class="dot" style="background: var(--accent);"></div>
+      <span><code>/project/CLAUDE.md</code> - <strong>Проект (PB)</strong> - архитектура, паттерны, правила сборки и верификации</span>
+    </div>
+    <div class="line" style="--indent: 1"></div>
+    <div class="level fragment" style="--indent: 2">
+      <div class="dot" style="background: var(--accent2);"></div>
+      <span><code>/project/service/CLAUDE.md</code> - <strong>Сервис (Search)</strong> - специфика конкретного сервиса</span>
+    </div>
+    <div class="line" style="--indent: 2"></div>
+    <div class="level fragment" style="--indent: 3">
+      <div class="dot" style="background: var(--accent3);"></div>
+      <span><code>.claude/agents/</code> + <code>.claude/skills/</code> - <strong>Агенты и скиллы</strong></span>
+    </div>
+  </div>
+
+  <hr class="glow-line">
+
+  <div class="fragment" style="font-size: 0.72em; color: var(--text-muted);">
+    <strong style="color: #fff;">Принципы:</strong> не дублировать / конкретика вместо абстракции / антипаттерны явно / примеры кода / ссылки на siblings
+  </div>
+</section>
+
+<!-- ==================== SLIDE 3: Agents vs Skills ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(255,107,107,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="3"/><line x1="12" y1="8" x2="12" y2="11"/><circle cx="8" cy="16" r="1" fill="#FF6B6B"/><circle cx="16" cy="16" r="1" fill="#FF6B6B"/></svg>
+    </div>
+    <h2>Agents vs Skills</h2>
+  </div>
+
+  <div style="display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 6px 20px; align-items: baseline; font-size: 0.82em;">
+    <div></div>
+    <div style="color:var(--accent4);font-weight:600;padding-bottom:4px;">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#FFE66D" stroke-width="1.5" style="vertical-align:-2px;margin-right:4px"><rect x="1" y="4" width="14" height="10" rx="1.5"/><circle cx="8" cy="2.5" r="1.5"/><line x1="8" y1="4" x2="8" y2="5.5"/></svg>Agent
+    </div>
+    <div></div>
+    <div style="color:var(--accent2);font-weight:600;padding-bottom:4px;">
+      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#FF6B6B" stroke-width="1.5" style="vertical-align:-2px;margin-right:4px"><polygon points="8,1 15,5 15,11 8,15 1,11 1,5"/></svg>Skill
+    </div>
+
+    <div class="fragment" style="display:contents">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" style="flex-shrink:0"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      <div><strong>Запуск</strong> - автоматически по описанию или <code>subagent_type</code></div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" style="flex-shrink:0"><polyline points="4,17 10,11 4,5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <div style="color:var(--text-muted)">Slash-команда (<code>/infra</code>) или триггер</div>
+    </div>
+
+    <div class="fragment" style="display:contents">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+      <div><strong>Модель</strong> - можно задать отдельную (opus / sonnet)</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <div style="color:var(--text-muted)">Наследует от сессии</div>
+    </div>
+
+    <div class="fragment" style="display:contents">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><polyline points="6,9 10,12 6,15"/><line x1="13" y1="15" x2="18" y2="15"/></svg>
+      <div><strong>Инструменты</strong> - можно ограничить набор</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      <div style="color:var(--text-muted)">Все инструменты доступны</div>
+    </div>
+
+    <div class="fragment" style="display:contents">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+      <div><strong>Контекст</strong> - изолированный подпроцесс</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      <div style="color:var(--text-muted)">Расширяет основную сессию</div>
+    </div>
+
+    <div class="fragment" style="display:contents">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      <div><strong>Когда</strong> - тяжёлые задачи: разработка фичи, прогон тестов</div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+      <div style="color:var(--text-muted)">Операции: деплой, рестарт, статус</div>
+    </div>
+  </div>
+
+  <div class="fragment note" style="margin: 24px 0;">
+    <strong style="color: var(--accent3);">Принцип:</strong> чем уже задача у агента, тем меньше он "импровизирует". Разделение по ролям снижает ошибки.
+  </div>
+
+  <div class="card-grid fragment" style="margin-top: 10px;">
+    <div class="card">
+      <h3 style="color: var(--accent4);">Agents (4)</h3>
+      <ul>
+        <li><code>search-dev</code> <span class="badge badge-purple" style="font-size:0.55em">opus</span> - разработка Search + Talk</li>
+        <li><code>search-test</code> <span class="badge badge-green" style="font-size:0.55em">sonnet</span> - E2E тест поиска</li>
+        <li><code>dark-dev</code> <span class="badge badge-purple" style="font-size:0.55em">opus</span> - разработка Dark</li>
+        <li><code>dark-test</code> <span class="badge badge-green" style="font-size:0.55em">sonnet</span> - тест Dark сервисов</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color: var(--accent2);">Skills (3)</h3>
+      <ul>
+        <li><code>/infra</code> - K8s, Rancher, Drone CI</li>
+        <li><code>/confluence</code> - создание страниц в Confluence</li>
+        <li><code>/presentation</code> - создание презентаций</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 4: search-test ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(78,205,196,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    </div>
+    <h2>Пример: search-test agent</h2>
+  </div>
+  <p style="font-size: 0.75em; color: var(--text-muted); margin: 0 0 8px 0;">E2E тестирование поиска - одна команда</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div>
+      <ol class="step-list">
+        <li class="fragment">OAuth-токены (agent, user, service)</li>
+        <li class="fragment">Отправка тестового сообщения через talk</li>
+        <li class="fragment">Ожидание индексации в Manticore</li>
+        <li class="fragment">Поиск (с chat_uuid и без)</li>
+        <li class="fragment">Контроль доступа (agent / user)</li>
+        <li class="fragment">Delta sync (list-messages)</li>
+        <li class="fragment">Верификация данных в Manticore</li>
+      </ol>
+    </div>
+    <div class="fragment">
+      <pre><code class="language-text">> test search on dev
+
+> test search on stage
+
+> send test message and
+  verify indexing on dev</code></pre>
+      <div style="display: flex; align-items: center; gap: 12px; margin-top: 14px; justify-content: center;">
+        <div class="metric">
+          <div class="number">15 мин</div>
+          <div class="label">вручную</div>
+        </div>
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+        <div class="metric">
+          <div class="number">1 мин</div>
+          <div class="label">автоматически</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 5: search-dev ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(108,99,255,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+    </div>
+    <h2>Пример: search-dev agent</h2>
+  </div>
+  <p style="font-size: 0.75em; color: var(--text-muted); margin: 0 0 6px 0;">Разработка в двух сервисах одновременно</p>
+
+  <div class="flow fragment">
+    <div class="flow-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-3px;margin-right:4px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      talk-service<br><span style="font-size:0.8em; color:var(--text-muted)">отправитель</span>
+    </div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-box yellow">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-3px;margin-right:4px"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      RabbitMQ<br><span style="font-size:0.8em; color:var(--text-muted)">search-event</span>
+    </div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-box green">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-3px;margin-right:4px"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      search-service<br><span style="font-size:0.8em; color:var(--text-muted)">получатель</span>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card fragment">
+      <h3>talk-service</h3>
+      <ul>
+        <li>SearchMessageEventVO</li>
+        <li>SearchMessageService</li>
+        <li>MqSender</li>
+      </ul>
+    </div>
+    <div class="card fragment">
+      <h3>search-service</h3>
+      <ul>
+        <li>SearchController</li>
+        <li>ManticoreSearchService</li>
+        <li>ManticoreIndexingService</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="note green fragment" style="margin-top: 10px;">
+    Agent знает ключевые файлы обоих сервисов, RabbitMQ flow, архитектурные паттерны. Фича реализуется без переключения контекста.
+  </div>
+</section>
+
+<!-- ==================== SLIDE 6: infra ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(255,230,109,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+    </div>
+    <h2>Пример: infra skill</h2>
+  </div>
+  <p style="font-size: 0.75em; color: var(--text-muted); margin: 0 0 8px 0;">Инфраструктурные операции одной командой</p>
+
+  <div class="card-grid">
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </div>
+      <h3><span class="badge badge-green">Сервисы</span></h3>
+      <pre><code class="language-text">> restart search-service on dev
+> show logs for search-service</code></pre>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+      </div>
+      <h3><span class="badge badge-purple">Manticore</span></h3>
+      <pre><code class="language-text">> reindex manticore on dev
+> apply manticore config on dev</code></pre>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></svg>
+      </div>
+      <h3><span class="badge badge-yellow">CI/CD</span></h3>
+      <pre><code class="language-text">> check drone build for search
+> deploy search-service to dev</code></pre>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3><span class="badge badge-red">Safety</span></h3>
+      <ul>
+        <li>Kubeconfig пути per env</li>
+        <li>Prod - никаких автоматических изменений/удалений</li>
+        <li>Знает подводные камни</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 7: Shared SKILL.md ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(108,99,255,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <h2>Предложение: Shared SKILL.md</h2>
+  </div>
+  <p style="font-size: 0.75em; color: var(--text-muted); margin: 0 0 8px 0;">skill.md в каждом микросервисе</p>
+
+  <div class="fragment">
+    <pre><code class="language-text">psychicbook-service-talk/
+  .claude/
+    CLAUDE.md                # Архитектура talk-service
+    skills/
+      talk-dev/SKILL.md      # Ключевые файлы, паттерны, build
+      talk-test/SKILL.md     # curl-примеры, тестовые аккаунты
+    agents/
+      talk-dev.md            # Development agent (opus)
+      talk-test.md           # Testing agent (sonnet)</code></pre>
+  </div>
+
+  <div class="card-grid" style="margin-top: 10px;">
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5"><polyline points="20,6 9,17 4,12"/></svg>
+      </div>
+      <h3 style="color: var(--accent3);">Преимущества</h3>
+      <ul>
+        <li><strong>Onboarding</strong> - клонировал, запустил, получил контекст</li>
+        <li><strong>Коллаборация</strong> - живая документация в git</li>
+        <li><strong>Версионирование</strong> - изменения видны в PR</li>
+        <li><strong>Кросс-сервис</strong> - skills из разных сервисов</li>
+      </ul>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h3 style="color: var(--accent2);">Риски и митигации</h3>
+      <ul>
+        <li><strong>Устаревание</strong> - ревью в PR как обычный код</li>
+        <li><strong>Секреты</strong> - только $ENV_VAR плейсхолдеры</li>
+        <li><strong>Merge-конфликты</strong> - markdown легко разрешаются</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8: CI Gatekeeper ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(255,107,107,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+    <h2>Предложение: Claudebot в CI</h2>
+  </div>
+  <p style="font-size: 0.75em; color: var(--text-muted); margin: 0 0 6px 0;">Автоматический code review по правилам из CLAUDE.md. Ограничения - программные, не текстовые: hooks, read-only, CI pipeline.</p>
+
+  <div class="flow fragment">
+    <div class="flow-box">PR Created</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-box yellow">CI Pipeline</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-box">Claudebot</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-box green">Comments</div>
+    <div class="flow-arrow">&#8594;</div>
+    <div class="flow-box red">Block / Allow</div>
+  </div>
+
+  <div class="fragment" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; font-size: 0.82em;">
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:6px 0;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+      <div><strong>Именование</strong> <span class="tag tag-block">BLOCK</span><br><span style="color:var(--text-muted)">Класс следует конвенции siblings (<code>Inc*</code>/<code>Dec*</code>)</span></div>
+    </div>
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:6px 0;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      <div><strong>Архитектура</strong> <span class="tag tag-block">BLOCK</span><br><span style="color:var(--text-muted)">Operation не инжектит RabbitTemplate напрямую</span></div>
+    </div>
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:6px 0;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <div><strong>Безопасность</strong> <span class="tag tag-block">BLOCK</span><br><span style="color:var(--text-muted)">Нет <code>id</code> в API (только <code>uuid</code>), <code>@NotNull</code> + <code>@Valid</code></span></div>
+    </div>
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:6px 0;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+      <div><strong>Code style</strong> <span class="tag tag-warn">WARN</span><br><span style="color:var(--text-muted)"><code>StringUtils.isEmpty()</code>, <code>Generator.uuid()</code></span></div>
+    </div>
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:6px 0;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      <div><strong>SQL</strong> <span class="tag tag-block">BLOCK</span><br><span style="color:var(--text-muted)">UPDATE/DELETE с WHERE по unique ID</span></div>
+    </div>
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:6px 0;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <div><strong>Прочие правила</strong> <span class="tag tag-warn">WARN</span> / <span class="tag tag-block">BLOCK</span><br><span style="color:var(--text-muted)">Lombok вместо boilerplate, JOIN вместо N+1, секреты только через <code>$ENV_VAR</code>, etc.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 8b: CI example ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(108,99,255,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" stroke-linecap="round"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+    </div>
+    <h2>Claudebot: пример</h2>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+    <div class="fragment">
+      <h3>Drone CI / GitHub Actions</h3>
+      <pre><code class="language-yaml">steps:
+  - name: claude-review
+    image: node:20
+    commands:
+      - npm install -g @anthropic-ai/claude-code
+      - claude --print "Review the PR diff.
+        Read CLAUDE.md rules.
+        Output inline comments
+        in JSON format."
+    environment:
+      ANTHROPIC_API_KEY:
+        from_secret: anthropic_api_key</code></pre>
+    </div>
+    <div class="fragment">
+      <h3>Пример комментариев бота</h3>
+      <pre><code class="language-java">// NewFeatureOperation.java:15
+// BLOCK: Operation инжектит
+//   RabbitTemplate напрямую.
+// Правило: delegate MQ sending
+//   to MqSender.
+// Ref: ProcessMessagesOperation.
+
+// SearchController.java:42
+// BLOCK: Response содержит 'id'.
+// Правило: IDs are internal,
+//   UUIDs are external.</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 9: Advantages ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(78,205,196,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" stroke-linecap="round"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></svg>
+    </div>
+    <h2>Преимущества</h2>
+  </div>
+
+  <div class="card-grid">
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      </div>
+      <h3 style="color: var(--accent3);">Экономия времени</h3>
+      <p>Тесты, деплой, code review - минуты вместо часов. 15-минутный ручной тест за 1 минуту.</p>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      </div>
+      <h3 style="color: var(--accent);">Единый источник правил</h3>
+      <p>CLAUDE.md = code review checklist. Обновил правило - автоматически ко всем PR.</p>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      </div>
+      <h3 style="color: var(--accent4);">Кросс-сервисная разработка</h3>
+      <p>Фича в двух сервисах без переключения контекста. Agent знает оба репо.</p>
+    </div>
+    <div class="card fragment">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <h3 style="color: var(--accent2);">Накопление знаний</h3>
+      <p>Memory между сессиями. Gotchas, workarounds, решения - всегда доступны.</p>
+    </div>
+  </div>
+
+  <div class="card fragment" style="margin-top: 10px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <div>
+        <h3 style="color: var(--accent3); margin: 0;">Onboarding</h3>
+        <p style="margin: 2px 0 0 0;">Новый разработчик клонирует репо, запускает Claude Code - сразу контекст, build-команды, API-примеры.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE 10: Limitations ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(255,107,107,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <h2>Ограничения и риски</h2>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+    <div class="fragment" style="display:flex; align-items:flex-start; gap:10px; padding:8px 0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div><strong>False positives</strong><br><span style="font-size:0.78em;color:var(--text-muted)">Категории BLOCK vs WARN. BLOCK только для однозначных нарушений.</span></div>
+    </div>
+    <div class="fragment" style="display:flex; align-items:flex-start; gap:10px; padding:8px 0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <div><strong>Стоимость API</strong><br><span style="font-size:0.78em;color:var(--text-muted)">Haiku для фильтрации, Opus для сложных cases. ~$0.05-0.50 за PR.</span></div>
+    </div>
+    <div class="fragment" style="display:flex; align-items:flex-start; gap:10px; padding:8px 0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6C63FF" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <div><strong>Контекст ограничен diff</strong><br><span style="font-size:0.78em;color:var(--text-muted)">Бот дочитывает файлы для проверок типа "check all siblings".</span></div>
+    </div>
+    <div class="fragment" style="display:flex; align-items:flex-start; gap:10px; padding:8px 0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4ECDC4" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      <div><strong>Устаревание .md</strong><br><span style="font-size:0.78em;color:var(--text-muted)">Ревью skill.md в PR как обычный код. CI-проверка ссылок.</span></div>
+    </div>
+    <div class="fragment" style="display:flex; align-items:flex-start; gap:10px; padding:8px 0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF6B6B" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div><strong>Секреты</strong><br><span style="font-size:0.78em;color:var(--text-muted)">Только $ENV_VAR в git. Pre-commit hook на паттерны токенов.</span></div>
+    </div>
+    <div class="fragment" style="display:flex; align-items:flex-start; gap:10px; padding:8px 0;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" style="flex-shrink:0;margin-top:2px"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+      <div><strong>MCP latency</strong><br><span style="font-size:0.78em;color:var(--text-muted)">CLI для 95% задач, MCP только для Jira / Confluence.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE: Trust but verify ==================== -->
+<section data-transition="slide">
+  <div class="slide-header">
+    <div class="icon" style="background: rgba(255,230,109,0.15);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFE66D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+    <h2>Доверяй, но проверяй</h2>
+  </div>
+
+  <p style="color: var(--text-muted); margin-bottom: 18px; font-size: 0.8em;">Нередко ИИ уверенно врет, нужно проверять</p>
+
+  <div style="display: grid; grid-template-columns: 1fr 2.2fr; gap: 14px; align-items: start;">
+    <div class="fragment">
+      <div style="font-size: 0.78em; color: var(--accent4); font-weight: 600; margin-bottom: 4px;">Google AI, например, уверен, что PL есть в Manticore:</div>
+      <img src="res/hallucination/deepseek.png" style="width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+    </div>
+    <div>
+      <div class="fragment" style="margin-bottom: 10px;">
+        <div style="font-size: 0.78em; color: var(--accent4); font-weight: 600; margin-bottom: 4px;">Claude: "не верь ИИшке, <u>она часто ошибается</u>"</div>
+        <img src="res/hallucination/wrong.png" style="width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+      </div>
+      <div class="fragment">
+        <div style="font-size: 0.78em; color: var(--accent4); font-weight: 600; margin-bottom: 4px;">Просто галлюцинации у Гугла, говорит:</div>
+        <img src="res/hallucination/hallucination.png" style="width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+      </div>
+    </div>
+  </div>
+
+  <div class="fragment note" style="margin-top: 10px;">
+    <code>SELECT ... FOR UPDATE</code> не поддерживается в Manticore 17.5.1 - ИИ-обзор это <u>выдумал</u>.
+  </div>
+
+  <hr class="glow-line fragment" style="margin: 20px 0;">
+
+  <div class="fragment" style="font-size: 0.78em;">
+    <strong style="color: var(--accent2);">Кто проверяет проверяющего?</strong>
+    <span style="color: var(--text-muted);">Если агент пишет и код и тесты - он подгоняет одно под другое.</span>
+  </div>
+</section>
+
+<!-- ==================== SLIDE: Don't make Claude sad ==================== -->
+<section data-transition="slide">
+  <div style="text-align: center;">
+    <h2 style="color: var(--accent2); font-size: 1.1em; margin-bottom: 4px;">И самое важное - не расстраивайте Claude,<br>чтобы оно не генерило хаки и костыли в коде</h2>
+    <p class="fragment" data-fragment-index="1" style="font-size: 0.85em; color: var(--text-muted); margin: 0 0 14px 0;">...или <span style="color: var(--accent4);">он</span>?</p>
+
+    <div style="display: flex; align-items: center; justify-content: center; gap: 28px;">
+      <!-- Paper mockup -->
+      <div class="fragment" data-fragment-index="2" style="flex-shrink: 0;">
+        <div style="background: #f5f0e8; border-radius: 8px; padding: 20px 24px; max-width: 420px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.4);">
+          <div style="color: #111; font-weight: 700; font-size: 0.5em; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;">Interpretability</div>
+          <div style="color: #111; font-weight: 800; font-size: 0.92em; line-height: 1.25; margin-bottom: 8px;">Emotion concepts and their function in a large language model</div>
+          <div style="color: #666; font-size: 0.55em; margin-bottom: 10px;">2 Apr 2026</div>
+          <div style="display: inline-block; border: 1.5px solid #111; border-radius: 20px; padding: 3px 14px; color: #111; font-size: 0.5em; font-weight: 500;">Read the paper</div>
+          <div style="margin-top: 12px; height: 80px; border-radius: 6px; background: linear-gradient(135deg, #f5f0e8 0%, #e8dcc8 20%, #d4c89a 35%, #c8b870 45%, #f0e8d8 55%, #f5f0e8 65%, #f0d0d0 80%, #e060a0 95%); opacity: 0.8;"></div>
+        </div>
+      </div>
+
+      <!-- Quote sliding from right -->
+      <div class="fragment fade-left" data-fragment-index="3" style="max-width: 420px; text-align: left;">
+        <div style="font-size: 0.75em; color: var(--text-light); font-style: italic; line-height: 1.7; border-left: 3px solid var(--accent2); padding-left: 16px;">
+          "Our experiments suggest that teaching models to avoid associating failing software tests with desperation, or upweighting representations of calm, could reduce their likelihood of writing hacky code"
+        </div>
+        <div style="font-size: 0.55em; color: var(--text-muted); margin-top: 8px; padding-left: 16px;">- Anthropic Research, April 2026</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SLIDE: Q&A ==================== -->
+<section data-transition="zoom">
+  <div style="text-align: center;">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="url(#qaGrad)" stroke-width="1.5" stroke-linecap="round" style="margin-bottom: 16px;">
+      <defs><linearGradient id="qaGrad" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#6C63FF"/><stop offset="1" stop-color="#4ECDC4"/></linearGradient></defs>
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <h1 style="font-size: 2.4em; background: linear-gradient(135deg, var(--accent), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Q&A</h1>
+    <p style="font-size: 0.9em; color: var(--text-muted); margin-top: 12px;">Вопросы и обсуждение</p>
+    <hr class="glow-line" style="max-width: 300px; margin: 20px auto;">
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script>
+Reveal.initialize({
+  hash: true,
+  slideNumber: 'c/t',
+  width: 1400,
+  height: 800,
+  margin: 0.06,
+  minScale: 0.5,
+  maxScale: 2.0,
+  transition: 'slide',
+  transitionSpeed: 'default',
+  backgroundTransition: 'fade',
+  plugins: [RevealHighlight],
+  highlight: { highlightOnLoad: true }
+});
+</script>
+</body>
+</html>
